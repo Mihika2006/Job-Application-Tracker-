@@ -1,6 +1,7 @@
 import ApplicationCard from "../components/ApplicationCard";
 import { Link } from "react-router-dom";
 
+
 function Dashboard(props) {
 
     const totalCount = props.applications.length;
@@ -23,6 +24,7 @@ function Dashboard(props) {
 
     return (
 
+        
         <div className="dashboard-container">
 
             <div className="dashboard-header">

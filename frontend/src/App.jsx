@@ -22,6 +22,7 @@ function App(){
   const [filter, setFilter] = useState("All");
   const [dateApplied, setDateApplied] = useState("");
   const [jobLink, setJobLink] = useState("");
+  const [message, setMessage] = useState("");
 
   const [applications, setApplications] = useState(() => {
     const saved = localStorage.getItem("applications");
@@ -84,17 +85,20 @@ function App(){
     
 }
 
-  useEffect(() => {
+useEffect(() => {
 
-    localStorage.setItem( //local storage can only store strings
-        "applications",
-        JSON.stringify(applications) //converting array into string
-    );
+    fetch("http://localhost:5000/api")
+        .then(response => response.json())
+        .then(data => {
 
-  }, [applications]); //Whenever applications changes, run this code.
+          setMessage(data.message);
+
+        });
+
+}, []);
 
   return (
-
+<><h2>{message}</h2>
     <Router>
         <Routes>
             <Route
@@ -131,6 +135,7 @@ function App(){
             />
         </Routes>
     </Router>
+    </>
   );
 }
 export default App;
