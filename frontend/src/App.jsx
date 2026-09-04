@@ -1,141 +1,205 @@
-// Anything that changes in UI is called state 
-// Repetitive things can be made into components
-//Components are to UI what functions are to programming.
-// Props are used to pass data from parent component to child component
-// Here App.jsx is the parent component and ApplicationCard.jsx  , Dashboard.jsx are the child components
-import {useState} from "react";
-import {BrowserRouter as Router , Routes , Route} from "react-router-dom";
+import { useState, useEffect } from "react";
+import {
+    BrowserRouter as Router,
+    Routes,
+    Route,
+    useNavigate
+} from "react-router-dom";
+
 import Dashboard from "./pages/Dashboard";
 import AddApplication from "./pages/AddApplication";
-import {useEffect} from "react";
 import "./App.css";
 
-function App(){
-  // current value = showForm
-  // function to update the value = setShowForm
-  
-  const [company , setCompany] = useState("");
-  const [role , setRole] = useState("");
-  const [editingIndex , setEditingIndex] = useState(null);
-  const [search , setSearch] = useState("");
-  const [status , setStatus] = useState("Applied");
-  const [filter, setFilter] = useState("All");
-  const [dateApplied, setDateApplied] = useState("");
-  const [jobLink, setJobLink] = useState("");
-  const [message, setMessage] = useState("");
+function AppContent() {
 
-  const [applications, setApplications] = useState(() => {
-    const saved = localStorage.getItem("applications");
+    const navigate = useNavigate();
 
-    return saved ? JSON.parse(saved) : [
-        { company: "Google", role: "Full Stack Intern", status: "Applied" },
-        { company: "Apple", role: "SWE", status: "Interview" }
-    ];
-});
+    const [company, setCompany] = useState("");
+    const [role, setRole] = useState("");
+    const [editingId, setEditingId] = useState(null);
+    const [search, setSearch] = useState("");
+    const [status, setStatus] = useState("Applied");
+    const [filter, setFilter] = useState("All");
+    const [dateApplied, setDateApplied] = useState("");
+    const [jobLink, setJobLink] = useState("");
 
-  function addApplication(e){
-    e.preventDefault();
+    const [applications, setApplications] = useState([]);
 
-    if(company.trim() === "" || role.trim() === ""){
-        alert("Company and Role are required.");
-        return;
+    function addApplication(e) {
+
+        e.preventDefault();
+
+        if (company.trim() === "" || role.trim() === "") {
+            alert("Company and Role are required.");
+            return;
+        }
+
+        const applicationData = {
+            company,
+            role,
+            status,
+            dateApplied,
+            jobLink
+        };
+
+        if (editingId !== null) {
+
+            fetch(`http://localhost:5000/applications/${editingId}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(applicationData)
+            })
+            .then(res => res.json())
+            .then(updatedApplication => {
+
+                setApplications(
+                    applications.map(application =>
+                        application.id === editingId
+                            ? updatedApplication
+                            : application
+                    )
+                );
+
+                setEditingId(null);
+                clearForm();
+                navigate("/");
+
+            });
+
+        } else {
+
+            fetch("http://localhost:5000/applications", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(applicationData)
+            })
+            .then(res => res.json())
+            .then(data => {
+
+                setApplications([...applications, data]);
+
+                clearForm();
+                navigate("/");
+
+            });
+
+        }
     }
-    
-    //creating a new object to store the new application details
-    const newApplication = {
-    company,
-    role,
-    status,
-    dateApplied,
-    jobLink
-    };
 
-    // ... spread operator :  used to open array and put all its items at that place
-    if (editingIndex !== null) {
-      const updated = [...applications];
-      updated[editingIndex] = newApplication;
-      setApplications(updated);
-      setEditingIndex(null);
-    } 
-    else {
-      setApplications([
-          ...applications,
-          newApplication
-      ]);
+    function clearForm() {
+
+        setCompany("");
+        setRole("");
+        setStatus("Applied");
+        setDateApplied("");
+        setJobLink("");
+
     }
 
-    setCompany("");
-    setRole("");
-    setStatus("Applied");
-    setDateApplied("");
-    setJobLink("");
-  }
-  
-  function deleteApplication(index){
-    const updatedApplications = applications.filter(
-      (_ , i) => i!== index
-    );
-    setApplications(updatedApplications);
-  }
+    function deleteApplication(id) {
 
-  function editApplication(index) {
-    setCompany(applications[index].company);
-    setRole(applications[index].role);
-    setEditingIndex(index);
-    
-}
+        fetch(`http://localhost:5000/applications/${id}`, {
+            method: "DELETE"
+        })
+        .then(res => res.json())
+        .then(() => {
 
-useEffect(() => {
-
-    fetch("http://localhost:5000/api")
-        .then(response => response.json())
-        .then(data => {
-
-          setMessage(data.message);
+            setApplications(
+                applications.filter(
+                    application => application.id !== id
+                )
+            );
 
         });
 
-}, []);
+    }
 
-  return (
-<><h2>{message}</h2>
-    <Router>
+    function editApplication(id) {
+
+        const application = applications.find(
+            application => application.id === id
+        );
+
+        setCompany(application.company);
+        setRole(application.role);
+        setStatus(application.status);
+        setDateApplied(application.dateApplied || "");
+        setJobLink(application.jobLink || "");
+
+        setEditingId(id);
+
+        navigate("/add");
+
+    }
+
+    useEffect(() => {
+
+        fetch("http://localhost:5000/applications")
+            .then(res => res.json())
+            .then(data => {
+                setApplications(data);
+            });
+
+    }, []);
+
+    return (
+
         <Routes>
+
             <Route
-              path="/"
-              element={
-              <Dashboard
-                applications={applications}
-                search = {search}
-                setSearch = {setSearch}
-                filter = {filter}
-                setFilter = {setFilter}
-                deleteApplication={deleteApplication}
-                editApplication={editApplication}
-              />
-              }
+                path="/"
+                element={
+                    <Dashboard
+                        applications={applications}
+                        search={search}
+                        setSearch={setSearch}
+                        filter={filter}
+                        setFilter={setFilter}
+                        deleteApplication={deleteApplication}
+                        editApplication={editApplication}
+                    />
+                }
             />
+
             <Route
-              path="/add"
-              element={
-              <AddApplication
-                company={company}
-                role={role}
-                addApplication={addApplication}
-                setCompany={setCompany}
-                setRole={setRole}
-                status={status}
-                setStatus={setStatus}
-                dateApplied={dateApplied}
-                setDateApplied={setDateApplied}
-                jobLink={jobLink}
-                setJobLink={setJobLink}
-              />
-              }
+                path="/add"
+                element={
+                    <AddApplication
+                        company={company}
+                        role={role}
+                        status={status}
+                        dateApplied={dateApplied}
+                        jobLink={jobLink}
+                        setCompany={setCompany}
+                        setRole={setRole}
+                        setStatus={setStatus}
+                        setDateApplied={setDateApplied}
+                        setJobLink={setJobLink}
+                        addApplication={addApplication}
+                        editingId={editingId}
+                    />
+                }
             />
+
         </Routes>
-    </Router>
-    </>
-  );
+
+    );
 }
+
+function App() {
+
+    return (
+
+        <Router>
+            <AppContent />
+        </Router>
+
+    );
+
+}
+
 export default App;

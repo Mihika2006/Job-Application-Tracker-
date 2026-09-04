@@ -41,14 +41,14 @@ function ApplicationCard(props) {
 
                 <button
                     className="edit-btn"
-                    onClick={() => props.editApplication(props.index)}
+                    onClick={() => props.editApplication(props.app.id)}
                 >
                     Edit
                 </button>
 
                 <button
                     className="delete-btn"
-                    onClick={() => props.deleteApplication(props.index)}
+                    onClick={() => props.deleteApplication(props.app.id)}
                 >
                     Delete
                 </button>

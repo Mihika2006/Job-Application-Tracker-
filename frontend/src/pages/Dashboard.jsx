@@ -91,48 +91,29 @@ function Dashboard(props) {
             </div>
 
             <div className="applications-list">
+{
+    props.applications
+        .filter(application =>
+            (props.filter === "All" ||
+                application.status === props.filter)
+            &&
+            application.company
+                .toLowerCase()
+                .includes(props.search.toLowerCase())
+        )
+        .map(application => (
 
-                {
-                    props.applications
+            <ApplicationCard
+                key={application.id}
+                app={application}
+                deleteApplication={props.deleteApplication}
+                editApplication={props.editApplication}
+            />
 
-                        .filter(application =>
-
-                            (props.filter === "All" ||
-                                application.status === props.filter)
-
-                            &&
-
-                            application.company
-                                .toLowerCase()
-                                .includes(props.search.toLowerCase())
-
-                        )
-
-                        .map((application, index) => (
-
-                            <ApplicationCard
-
-                                key={index}
-
-                                app={application}
-
-                                index={index}
-
-                                deleteApplication={props.deleteApplication}
-
-                                editApplication={props.editApplication}
-
-                            />
-
-                        ))
-                }
-
-            </div>
-
-        </div>
-
-    );
-
+        ))
 }
-
+            </div>
+        </div>
+    );
+}
 export default Dashboard;
