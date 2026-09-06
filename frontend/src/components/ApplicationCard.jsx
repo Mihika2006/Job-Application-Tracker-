@@ -52,13 +52,9 @@ function ApplicationCard(props) {
                 >
                     Delete
                 </button>
-
             </div>
-
         </div>
-
     );
-
 }
 
 export default ApplicationCard;

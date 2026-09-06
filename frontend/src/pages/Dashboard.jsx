@@ -28,15 +28,11 @@ function Dashboard(props) {
         <div className="dashboard-container">
 
             <div className="dashboard-header">
-
                 <h1>Job Application Tracker</h1>
-
                 <p>Track all your internship and job applications in one place.</p>
-
                 <Link to="/add" className="add-application-btn">
                     <button>Add New Application</button>
                 </Link>
-
             </div>
 
             <div className="stats-header">
@@ -69,14 +65,12 @@ function Dashboard(props) {
             </div>
 
             <div className="search-filter">
-
                 <input
                     type="text"
                     placeholder="Search company..."
                     value={props.search}
                     onChange={(e) => props.setSearch(e.target.value)}
                 />
-
                 <select
                     value={props.filter}
                     onChange={(e) => props.setFilter(e.target.value)}
@@ -87,9 +81,7 @@ function Dashboard(props) {
                     <option>Selected</option>
                     <option>Rejected</option>
                 </select>
-
             </div>
-
             <div className="applications-list">
 {
     props.applications
@@ -102,14 +94,12 @@ function Dashboard(props) {
                 .includes(props.search.toLowerCase())
         )
         .map(application => (
-
             <ApplicationCard
                 key={application.id}
                 app={application}
                 deleteApplication={props.deleteApplication}
                 editApplication={props.editApplication}
             />
-
         ))
 }
             </div>

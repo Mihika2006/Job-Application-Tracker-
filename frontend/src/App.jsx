@@ -26,14 +26,11 @@ function AppContent() {
     const [applications, setApplications] = useState([]);
 
     function addApplication(e) {
-
         e.preventDefault();
-
         if (company.trim() === "" || role.trim() === "") {
             alert("Company and Role are required.");
             return;
         }
-
         const applicationData = {
             company,
             role,
@@ -41,9 +38,7 @@ function AppContent() {
             dateApplied,
             jobLink
         };
-
         if (editingId !== null) {
-
             fetch(`http://localhost:5000/applications/${editingId}`, {
                 method: "PUT",
                 headers: {
@@ -53,7 +48,6 @@ function AppContent() {
             })
             .then(res => res.json())
             .then(updatedApplication => {
-
                 setApplications(
                     applications.map(application =>
                         application.id === editingId
@@ -61,15 +55,11 @@ function AppContent() {
                             : application
                     )
                 );
-
                 setEditingId(null);
                 clearForm();
                 navigate("/");
-
             });
-
         } else {
-
             fetch("http://localhost:5000/applications", {
                 method: "POST",
                 headers: {
@@ -79,77 +69,58 @@ function AppContent() {
             })
             .then(res => res.json())
             .then(data => {
-
                 setApplications([...applications, data]);
-
                 clearForm();
                 navigate("/");
-
             });
-
         }
-    }
+   }
 
     function clearForm() {
-
         setCompany("");
         setRole("");
         setStatus("Applied");
         setDateApplied("");
         setJobLink("");
-
     }
 
     function deleteApplication(id) {
-
         fetch(`http://localhost:5000/applications/${id}`, {
             method: "DELETE"
         })
         .then(res => res.json())
         .then(() => {
-
             setApplications(
                 applications.filter(
                     application => application.id !== id
                 )
             );
-
         });
-
     }
 
     function editApplication(id) {
-
         const application = applications.find(
             application => application.id === id
         );
-
         setCompany(application.company);
         setRole(application.role);
         setStatus(application.status);
         setDateApplied(application.dateApplied || "");
         setJobLink(application.jobLink || "");
-
         setEditingId(id);
-
         navigate("/add");
-
     }
 
     useEffect(() => {
-
         fetch("http://localhost:5000/applications")
             .then(res => res.json())
             .then(data => {
                 setApplications(data);
             });
-
     }, []);
 
     return (
-
         <Routes>
-
             <Route
                 path="/"
                 element={
@@ -184,22 +155,16 @@ function AppContent() {
                     />
                 }
             />
-
         </Routes>
-
     );
 }
 
 function App() {
-
     return (
-
         <Router>
             <AppContent />
         </Router>
-
     );
-
 }
 
 export default App;

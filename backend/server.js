@@ -15,25 +15,6 @@ app.use(express.json());
 
 const PORT = 5000;
 
-let applications = [
-    {
-        id: 1,
-        company: "Google",
-        role: "Frontend Intern",
-        status: "Applied",
-        dateApplied: "2026-08-01",
-        jobLink: "https://careers.google.com"
-    },
-    {
-        id: 2,
-        company: "Microsoft",
-        role: "Backend Intern",
-        status: "Interview",
-        dateApplied: "2026-08-04",
-        jobLink: "https://careers.microsoft.com"
-    }
-];
-
 /*app: The backend web server
 .get: HTTP method to fetch/read data
 /applications: The specific website URL path
@@ -55,52 +36,92 @@ app.get("/applications", (req, res) => {
 });
 
 app.post("/applications", (req, res) => {
-
-    const newApplication = {
-        id: applications.length + 1,
-        ...req.body
-    };
-
-    applications.push(newApplication);
-
-    res.status(201).json(newApplication);
+    const { company, role, status, dateApplied, jobLink } = req.body;
+    const sql = `
+        INSERT INTO applications
+        (company, role, status, date_applied, job_link)
+        VALUES (?, ?, ?, ?, ?)
+    `;
+    db.query(
+        sql,
+        [company, role, status, dateApplied, jobLink],
+        (err, result) => {
+            if (err) {
+                console.error(err);
+                return res.status(500).json({
+                    message: "Database error"
+                });
+            }
+            res.status(201).json({
+                id: result.insertId,
+                company,
+                role,
+                status,
+                dateApplied,
+                jobLink
+            });
+        }
+    );
 });
 
 app.delete("/applications/:id", (req, res) => {
-
     const id = Number(req.params.id);
-
-    applications = applications.filter(
-        application => application.id !== id
-    );
-
-    res.json({
-        message: "Application deleted"
+    const sql = "DELETE FROM applications WHERE id = ?";
+    db.query(sql, [id], (err, result) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({
+                message: "Database error"
+            });
+        }
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                message: "Application not found"
+            });
+        }
+        res.json({
+            message: "Application deleted successfully"
+        });
     });
-
 });
 
 app.put("/applications/:id", (req, res) => {
-
     const id = Number(req.params.id);
-
-    const index = applications.findIndex(
-        application => application.id === id
+    const { company, role, status, dateApplied, jobLink } = req.body;
+    const sql = `
+        UPDATE applications
+        SET company = ?,
+            role = ?,
+            status = ?,
+            date_applied = ?,
+            job_link = ?
+        WHERE id = ?
+    `;
+    db.query(
+        sql,
+        [company, role, status, dateApplied, jobLink, id],
+        (err, result) => {
+            if (err) {
+                console.error(err);
+                return res.status(500).json({
+                    message: "Database error"
+                });
+            }
+            if (result.affectedRows === 0) {
+                return res.status(404).json({
+                    message: "Application not found"
+                });
+            }
+            res.json({
+                id,
+                company,
+                role,
+                status,
+                dateApplied,
+                jobLink
+            });
+        }
     );
-
-    if (index === -1) {
-        return res.status(404).json({
-            message: "Application not found"
-        });
-    }
-
-    applications[index] = {
-        id: id,
-        ...req.body
-    };
-
-    res.json(applications[index]);
-
 });
 
 //Listening means waiting for requests.
